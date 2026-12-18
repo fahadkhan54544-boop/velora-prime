@@ -20,8 +20,8 @@ jobs:
           html=urllib.request.urlopen(base+'index.html').read().decode('utf-8')
           open(logo,'wb').write(urllib.request.urlopen(base+logo).read())
           # point canonical/og at the duplicate, keep every other link/content identical
-          html=html.replace('rel="canonical" href="https://www.velorawebstore.com/"','rel="canonical" href="https://velora-prime.vercel.app/"')
-          html=html.replace('property="og:url" content="https://www.velorawebstore.com/"','property="og:url" content="https://velora-prime.vercel.app/"')
+          html=html.replace('rel="canonical" href="https://www.velorawebstore.com/"','rel="canonical" href="https://velora-prime-blue.vercel.app/"')
+          html=html.replace('property="og:url" content="https://www.velorawebstore.com/"','property="og:url" content="https://velora-prime-blue.vercel.app/"')
           cmap={'171310':'070b1f','100d0a':'050818','120e0a':'050818','1a130e':'070b1f','1d1712':'0a1030','1f1811':'0a0f2c','241b14':'111a45','2a211a':'16205c','2b2118':'101736','2e241b':'1a2566','3a2a1a':'16205c','f6efe3':'f4f6ff','fff8ee':'eef2ff','fffaf2':'eef2ff','f7ead6':'e8ecff','f5e7d0':'e8ecff','f3e6d2':'e8ecff','e9dcc4':'dbe2ff','c9a06c':'ff2e88','d8b07e':'f472b6','d6b98a':'f472b6','a87c46':'7c3aed','b97a45':'ff2e88','8f5a2b':'c084fc','d9a05f':'38bdf8','3d2413':'ffffff','3a2415':'eef2ff','2b2018':'f4f6ff','463526':'dbe2ff','3a2c1e':'dbe2ff','4a3826':'dbe2ff','7a5c44':'aab6e8','6d5843':'aab6e8','8a6a4a':'f472b6','e2cdb0':'26306b','cfa878':'3b4a9e','d8c3a5':'26306b','cbb491':'8b9cf0','241a10':'ffffff','fff8ec':'16205c','fffaf0':'101736'}
           def hexsub(m):
               h=m.group(1).lower()
