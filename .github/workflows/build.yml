@@ -89,7 +89,7 @@ jobs:
           .vchat-bubble{background:#16205c!important;border-color:#26306b!important;color:#eef2ff!important}
           .vchat-bubble.user{background:linear-gradient(135deg,#ff2e88,#7c3aed)!important;color:#fff!important}
           .vchat-quick button{background:#16205c!important;border-color:#3b4a9e!important;color:#dbe2ff!important}
-          .vchat-form input{background:#0a0f2e!important;border-color:#26306b!important;color:#fff!important}
+          .vchat-form input{background:#0a0f2e!important;border-color:#26306b!important;color:#fff!important} .work-body span,.work-head p,.work-head span,.vchat-head span,.vchat-head p{color:#ffe4f1!important}
           </style>'''
           html=html.replace('</head>',css+'</head>',1)
           open('index.html','w',encoding='utf-8').write(html)
