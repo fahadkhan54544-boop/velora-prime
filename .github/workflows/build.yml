@@ -1,0 +1,104 @@
+name: Build velora-prime duplicate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy Velora exactly, recolour to Prime Setters colours only
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, colorsys
+          base='https://raw.githubusercontent.com/fahadkhan54544-boop/velora-studio/main/'
+          logo='media-generation-same-like-this-but-something-m-0-a19e54d0-fc07-4df7-8835-2ff6232388ac.webp'
+          html=urllib.request.urlopen(base+'index.html').read().decode('utf-8')
+          open(logo,'wb').write(urllib.request.urlopen(base+logo).read())
+          # point canonical/og at the duplicate, keep every other link/content identical
+          html=html.replace('rel="canonical" href="https://www.velorawebstore.com/"','rel="canonical" href="https://velora-prime.vercel.app/"')
+          html=html.replace('property="og:url" content="https://www.velorawebstore.com/"','property="og:url" content="https://velora-prime.vercel.app/"')
+          cmap={'171310':'070b1f','100d0a':'050818','120e0a':'050818','1a130e':'070b1f','1d1712':'0a1030','1f1811':'0a0f2c','241b14':'111a45','2a211a':'16205c','2b2118':'101736','2e241b':'1a2566','3a2a1a':'16205c','f6efe3':'f4f6ff','fff8ee':'eef2ff','fffaf2':'eef2ff','f7ead6':'e8ecff','f5e7d0':'e8ecff','f3e6d2':'e8ecff','e9dcc4':'dbe2ff','c9a06c':'ff2e88','d8b07e':'f472b6','d6b98a':'f472b6','a87c46':'7c3aed','b97a45':'ff2e88','8f5a2b':'c084fc','d9a05f':'38bdf8','3d2413':'ffffff','3a2415':'eef2ff','2b2018':'f4f6ff','463526':'dbe2ff','3a2c1e':'dbe2ff','4a3826':'dbe2ff','7a5c44':'aab6e8','6d5843':'aab6e8','8a6a4a':'f472b6','e2cdb0':'26306b','cfa878':'3b4a9e','d8c3a5':'26306b','cbb491':'8b9cf0','241a10':'ffffff','fff8ec':'16205c','fffaf0':'101736'}
+          def hexsub(m):
+              h=m.group(1).lower()
+              if h in cmap: return '#'+cmap[h]
+              r,g,b=[int(h[i:i+2],16)/255 for i in (0,2,4)]
+              hue,light,sat=colorsys.rgb_to_hls(r,g,b)
+              if sat<0.12 or g>r: return m.group(0)
+              if 0.02<hue<0.16:
+                  if light>0.85: return '#e8ecff'
+                  if light>0.6: return '#f472b6'
+                  if light>0.35: return '#a855f7'
+                  if light>0.18: return '#1a2566'
+                  return '#070b1f'
+              return m.group(0)
+          html=re.sub(r'#([0-9a-fA-F]{6})\b',hexsub,html)
+          def rgbasub(m):
+              r,g,b,a=int(m.group(1)),int(m.group(2)),int(m.group(3)),m.group(4)
+              if r>g>b and r-b>20:
+                  if r>200: return f'rgba(238,242,255,{a})'
+                  if r>140: return f'rgba(255,46,136,{a})'
+                  return f'rgba(124,58,237,{a})'
+              return m.group(0)
+          html=re.sub(r'rgba\((\d+),(\d+),(\d+),([0-9.]+)\)',rgbasub,html)
+          css='''<style id="prime-colours">
+          /* Prime Setters colours only: navy, pink, purple, blue. Layout/design unchanged. */
+          :root{--cream:#0a0f2e;--cream-1:#11183d;--paper:#0d1436;--caramel:#ff2e88;--caramel-d:#c084fc;--caramel-l:#38bdf8;--brown:#ffffff;--ink:#eef2ff;--muted:#aab6e8;--line:#26306b;--line-d:#3b4a9e}
+          body,section,.light,.reviews{background:#070b1f!important;color:#eef2ff}
+          nav{background:rgba(7,11,31,.94)!important;border-bottom-color:#26306b!important}
+          .logo{color:#fff!important}.logo small{color:#ff4d9d!important}.nav-links a{color:#dbe2ff!important}
+          .logo-mark img{filter:hue-rotate(295deg) saturate(1.5)}
+          .hero{background:radial-gradient(900px 500px at 85% -10%,rgba(255,46,136,.35),transparent 60%),radial-gradient(800px 500px at 0% 110%,rgba(37,99,235,.35),transparent 60%),linear-gradient(180deg,#0a0f2e,#070b1f)!important}
+          h1,h2,h3,.stat b,.price{color:#fff!important}
+          h1 em,h2 em{background:linear-gradient(90deg,#ff2e88,#a855f7,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+          .kicker{color:#ff4d9d!important}.lede,.sub,.card p,.rev-card p,.about-box p,.contact-info p{color:#aab6e8!important}
+          .stat span{color:#8b9cf0!important}
+          .btn-primary{background:linear-gradient(90deg,#ff2e88,#7c3aed,#2563eb)!important;color:#fff!important;border-color:transparent!important}
+          .btn-ghost{background:rgba(16,23,54,.6)!important;color:#fff!important;border-color:#3b4a9e!important}
+          .card,.rev-card{background:#101736!important;border-color:#26306b!important;color:#eef2ff!important}
+          .card ul{color:#dbe2ff!important}.card li::before{color:#ff4d9d!important}
+          .card .tag{color:#c084fc!important}.card .price span{color:#aab6e8!important}
+          .featured{background:linear-gradient(160deg,#2a0a4a,#101736)!important;border-color:#ff2e88!important}
+          .featured h3,.featured .price{color:#fff!important}.featured p,.featured ul{color:#dbe2ff!important}
+          .filters button{background:#101736!important;color:#dbe2ff!important;border-color:#26306b!important}
+          .filters button[aria-pressed="true"]{background:linear-gradient(90deg,#ff2e88,#7c3aed)!important;color:#fff!important;border-color:transparent!important}
+          .work{border-color:#26306b!important;background:#0d1436!important}
+          .work-head.bean{background:linear-gradient(135deg,#0b1030,#3b0764)!important;color:#fff!important}
+          .work-head.fade{background:linear-gradient(135deg,#1e1b4b,#7c3aed)!important;color:#fff!important}
+          .work-head.ever{background:linear-gradient(135deg,#831843,#ff2e88)!important;color:#fff!important}
+          .work-head.map{background:linear-gradient(135deg,#082f49,#2563eb)!important;color:#fff!important}
+          .work-body{background:#0d1436!important}.work-body p{color:#aab6e8!important}.chip{border-color:#3b4a9e!important;color:#dbe2ff!important;background:#16205c!important}
+          .view-btn{background:linear-gradient(90deg,#ff2e88,#7c3aed)!important;color:#fff!important}
+          .rev-card .stars{color:#ff4d9d!important}.rev-who{color:#fff!important}.rev-role{color:#8b9cf0!important}
+          .avatar{background:linear-gradient(135deg,#ff2e88,#7c3aed,#2563eb)!important;color:#fff!important}
+          .rev-cta a{background:linear-gradient(90deg,#ff2e88,#7c3aed,#2563eb)!important;color:#fff!important}
+          .about-box{background:#0d1436!important;border-color:#3b4a9e!important}.about-box strong{color:#fff!important}
+          .contact-panel{background:radial-gradient(700px 400px at 90% 0%,rgba(255,46,136,.3),transparent 60%),linear-gradient(160deg,#111a45,#070b1f)!important;border-color:#3b4a9e!important}
+          .contact-info a{color:#38bdf8!important}.contact-form input,.contact-form textarea,.contact-form select{background:#0a0f2e!important;border-color:#26306b!important;color:#fff!important}
+          footer{background:#050818!important;border-top:2px solid #ff2e88!important;color:#aab6e8!important}
+          .vs-box{background:#0d1436!important;border-color:#26306b!important}.vs-head{background:#0a0f2c!important;color:#fff!important}
+          .vs-caption{background:#0d1436!important;color:#aab6e8!important}.vs-loading{background:#0d1436!important;color:#aab6e8!important}
+          .vchat-btn{background:linear-gradient(135deg,#ff2e88,#7c3aed,#2563eb)!important;color:#fff!important;border-color:transparent!important}
+          .vchat-panel{background:#0d1436!important;border-color:#26306b!important;color:#fff!important}
+          .vchat-head{background:linear-gradient(135deg,#ff2e88,#7c3aed,#2563eb)!important;color:#fff!important}
+          .vchat-msgs,.vchat-quick,.vchat-form{background:#0d1436!important}
+          .vchat-bubble{background:#16205c!important;border-color:#26306b!important;color:#eef2ff!important}
+          .vchat-bubble.user{background:linear-gradient(135deg,#ff2e88,#7c3aed)!important;color:#fff!important}
+          .vchat-quick button{background:#16205c!important;border-color:#3b4a9e!important;color:#dbe2ff!important}
+          .vchat-form input{background:#0a0f2e!important;border-color:#26306b!important;color:#fff!important}
+          </style>'''
+          html=html.replace('</head>',css+'</head>',1)
+          open('index.html','w',encoding='utf-8').write(html)
+          print('bytes',len(html))
+          PY
+      - name: Commit duplicate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html media-generation-*.webp
+          git diff --cached --quiet || git commit -m 'Duplicate Velora site, Prime Setters colours only [skip ci]'
+          git push
